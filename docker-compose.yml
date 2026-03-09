@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  agri-db:
+    image: postgres:15-alpine
+    container_name: agri-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: agri_db
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      # 👇 【改这里】使用具名卷 pg_data，而不是本地路径
+      - pg_data:/var/lib/postgresql/data
+      # 初始化脚本
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - agri-net
+
+# 👇 【加这里】声明卷
+volumes:
+  pg_data:
+
+networks:
+  agri-net:
+    driver: bridge
